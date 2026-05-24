@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Hotel, Mail, Lock, ArrowRight, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/login")({ component: LoginPage });
 
@@ -11,15 +12,27 @@ function LoginPage() {
   const [password, setPassword] = useState("hotelflow");
   const [loading, setLoading] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => {
-      try { localStorage.setItem("hf-auth", "1"); } catch {}
-      toast.success("Bienvenido a HotelFlow");
-      navigate({ to: "/dashboard" });
-    }, 600);
-  };
+ const submit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  setLoading(true);
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  setLoading(false);
+
+  if (error) {
+    toast.error("Correo o contraseña incorrectos");
+    return;
+  }
+
+  toast.success("Bienvenido a HotelFlow");
+
+  navigate({ to: "/dashboard" });
+};
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-hero flex items-center justify-center p-4">
